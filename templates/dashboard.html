@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Aegivora | Security Operations Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .sidebar {
+            width: 240px;
+            background: #0f172a;
+            border-right: 1px solid #1e293b;
+            padding: 25px 18px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 5px;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 35px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            color: #94a3b8;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            background: #172554;
+            color: #38bdf8;
+        }
+
+        .system-status {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+            padding: 12px;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            background: #111827;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            margin-right: 7px;
+        }
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            padding: 28px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .top-status {
+            padding: 9px 15px;
+            border-radius: 20px;
+            background: #052e16;
+            color: #4ade80;
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           SCANNER
+        ===================================================== */
+
+        .scanner-card {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .section-subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        .scan-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .target-input {
+            flex: 1;
+            padding: 13px 15px;
+            background: #020617;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .target-input:focus {
+            border-color: #38bdf8;
+        }
+
+        .scan-button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .scan-button:hover {
+            background: #0369a1;
+        }
+
+        .scan-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* =====================================================
+           BANNER
+        ===================================================== */
+
+        .result-banner {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+            background: #111827;
+        }
+
+        .result-banner.show {
+            display: block;
+        }
+
+        /* =====================================================
+           STATS
+        ===================================================== */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .stat-title {
+            color: #64748b;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* =====================================================
+           GRID
+        ===================================================== */
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .badge {
+            padding: 5px 9px;
+            border-radius: 5px;
+            background: #172033;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* =====================================================
+           INFO
+        ===================================================== */
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .info-value {
+            color: #e2e8f0;
+            font-size: 12px;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* =====================================================
+           NMAP
+        ===================================================== */
+
+        .nmap-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .nmap-box {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 13px;
+        }
+
+        .nmap-box-label {
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .nmap-box-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            color: #64748b;
+            font-size: 10px;
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #1e293b;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 11px 10px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 12px;
+        }
+
+        .state-open {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .state-closed {
+            color: #f87171;
+        }
+
+        .state-filtered {
+            color: #facc15;
+        }
+
+        .port-number {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .raw-output {
+            margin-top: 18px;
+        }
+
+        .raw-output summary {
+            cursor: pointer;
+            color: #38bdf8;
+            font-size: 12px;
+        }
+
+        .raw-output pre {
+            margin-top: 10px;
+            padding: 15px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+           FINDINGS
+        ===================================================== */
+
+        .finding {
+            border: 1px solid #1e293b;
+            border-radius: 9px;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #0b1220;
+        }
+
+        .finding-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .finding-name {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .severity {
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .critical {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        .high {
+            background: #431407;
+            color: #fdba74;
+        }
+
+        .medium {
+            background: #422006;
+            color: #fde68a;
+        }
+
+        .low {
+            background: #172554;
+            color: #93c5fd;
+        }
+
+        .info {
+            background: #172033;
+            color: #94a3b8;
+        }
+
+        .finding-description {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .finding-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 11px;
+        }
+
+        .finding-meta div {
+            padding: 8px;
+            background: #111827;
+            border-radius: 6px;
+            color: #cbd5e1;
+        }
+
+        .finding-meta strong {
+            color: #64748b;
+        }
+
+        .mapping-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .mapping-item {
+            padding: 10px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 7px;
+        }
+
+        .mapping-label {
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .mapping-value {
+            color: #7dd3fc;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .remediation {
+            margin-top: 12px;
+            padding: 10px;
+            background: #020617;
+            border-radius: 6px;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+           TECHNOLOGY
+        ===================================================== */
+
+        .technology-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .technology {
+            background: #172554;
+            color: #7dd3fc;
+            border: 1px solid #1e40af;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        /* =====================================================
+           HISTORY
+        ===================================================== */
+
+        .history-card {
+            margin-top: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+            font-size: 12px;
+        }
+
+        .dashboard-author {
+            margin-top: 6px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            opacity: 0.75;
+        }
+
+        .dashboard-author strong {
+            font-weight: 700;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1100px) {
+
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .scan-form {
+                flex-direction: column;
+            }
+
+            .nmap-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .mapping-box {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Aegivora
+        </div>
+
+        <div class="logo-subtitle">
+            WEB SECURITY ASSESSMENT
+        </div>
+
+        <div class="nav-title">
+            SECURITY OPERATIONS
+        </div>
+
+        <div class="nav-item active">
+            Dashboard
+        </div>
+
+        <div class="nav-item">
+            Target Assessment
+        </div>
+
+        <div class="nav-item">
+            Scan History
+        </div>
+
+        <div class="nav-item">
+            Reports
+        </div>
+
+        <div class="system-status">
+
+            <span class="status-dot"></span>
+
+            SYSTEM LIVE
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ===================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+            <div>
+
+                <div class="page-title">
+                    Aegivora 
+                </div>
+
+                <div class="page-subtitle">
+                    Automated Web Vulnerability Assessment & Security Scanning Platform
+                </div>
+
+                <div class="dashboard-author">
+                    Author by <strong>Radhika & Bhargav</strong>
+                </div>
+
+            </div>
+
+            <div class="top-status">
+                SYSTEM LIVE
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             TARGET SCANNER
+        ================================================== -->
+
+        <section class="scanner-card">
+
+            <div class="section-title">
+                TARGET ASSESSMENT
+            </div>
+
+            <div class="section-subtitle">
+                Perform an authorized web security assessment and reconnaissance.
+            </div>
+
+            <div class="scan-form">
+
+                <input
+                    type="text"
+                    id="targetUrl"
+                    class="target-input"
+                    placeholder="https://example.com"
+                >
+
+                <button
+                    id="scanButton"
+                    class="scan-button"
+                    onclick="startScan()"
+                >
+                    START SCAN
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESULT BANNER -->
+
+        <div
+            id="resultBanner"
+            class="result-banner">
+        </div>
+
+
+        <!-- =================================================
+             SECURITY OVERVIEW
+        ================================================== -->
+
+        <div class="section-title"
+             style="margin-bottom:15px;">
+
+            SECURITY OVERVIEW
+
+        </div>
+
+
+        <div class="stats">
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    TOTAL SCANS
+                </div>
+
+                <div
+                    id="totalScans"
+                    class="stat-value">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+		SECURITY FINDINGS
+                </div>
+
+                <div
+                    id="totalFindings"
+                    class="stat-value">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    CRITICAL
+                </div>
+
+                <div
+                    id="criticalCount"
+                    class="stat-value">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    HIGH
+                </div>
+
+                <div
+                    id="highCount"
+                    class="stat-value">
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">
+                    MEDIUM / LOW
+                </div>
+
+                <div
+                    id="mediumLowCount"
+                    class="stat-value">
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             TARGET + DNS
+        ================================================== -->
+
+        <div class="grid-2">
+
+
+            <!-- TARGET -->
+
+            <section class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+                        TARGET INFORMATION
+                    </div>
+
+                    <div
+                        id="scopeBadge"
+                        class="badge">
+                        NOT SCANNED
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Target URL
+                    </span>
+
+                    <span
+                        id="targetDisplay"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        HTTP Status
+                    </span>
+
+                    <span
+                        id="httpStatus"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Web Server
+                    </span>
+
+                    <span
+                        id="webServer"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Content-Type
+                    </span>
+
+                    <span
+                        id="contentType"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Technologies
+                    </span>
+
+                    <span
+                        id="technologiesText"
+                        class="info-value">
+                        None detected
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- DNS -->
+
+            <section class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+                        DNS RECONNAISSANCE
+                    </div>
+
+                    <div
+                        id="dnsStatusBadge"
+                        class="badge">
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Hostname
+                    </span>
+
+                    <span
+                        id="dnsHostname"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        DNS Status
+                    </span>
+
+                    <span
+                        id="dnsStatus"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        IPv4 Addresses
+                    </span>
+
+                    <span
+                        id="ipv4Addresses"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        IPv6 Addresses
+                    </span>
+
+                    <span
+                        id="ipv6Addresses"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =================================================
+             SSL + TECHNOLOGY
+        ================================================== -->
+
+        <div class="grid-2">
+
+
+            <!-- SSL -->
+
+            <section class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+                        SSL / TLS INFORMATION
+                    </div>
+
+                    <div
+                        id="httpsBadge"
+                        class="badge">
+                        -
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        HTTPS Enabled
+                    </span>
+
+                    <span
+                        id="httpsEnabled"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Module Status
+                    </span>
+
+                    <span
+                        id="sslModuleStatus"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        TLS Version
+                    </span>
+
+                    <span
+                        id="tlsVersion"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Cipher
+                    </span>
+
+                    <span
+                        id="tlsCipher"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Certificate Issuer
+                    </span>
+
+                    <span
+                        id="certIssuer"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Certificate Subject
+                    </span>
+
+                    <span
+                        id="certSubject"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Certificate Expiry
+                    </span>
+
+                    <span
+                        id="certExpiry"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span class="info-label">
+                        Days Remaining
+                    </span>
+
+                    <span
+                        id="daysRemaining"
+                        class="info-value">
+                        -
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- TECHNOLOGY -->
+
+            <section class="card">
+
+                <div class="card-header">
+
+                    <div class="card-title">
+                        TECHNOLOGY DETECTION
+                    </div>
+
+                    <div class="badge">
+                        FINGERPRINTING
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="technologyList"
+                    class="technology-list">
+
+                    <div class="empty">
+                        No technologies detected.
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- =================================================
+             NMAP
+        ================================================== -->
+
+        <section
+            class="card"
+            style="margin-bottom:20px;">
+
+            <div class="card-header">
+
+                <div>
+
+                    <div class="card-title">
+                        NMAP NETWORK RECONNAISSANCE
+                    </div>
+
+                    <div
+                        id="nmapTarget"
+                        class="section-subtitle"
+                        style="margin-top:5px;margin-bottom:0;">
+
+                        Target: -
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="nmapStatus"
+                    class="badge">
+
+                    -
+
+                </div>
+
+            </div>
+
+
+            <div class="nmap-summary">
+
+
+                <div class="nmap-box">
+
+                    <div class="nmap-box-label">
+                        Detected Ports
+                    </div>
+
+                    <div
+                        id="detectedPorts"
+                        class="nmap-box-value">
+                        0
+                    </div>
+
+                </div>
+
+
+                <div class="nmap-box">
+
+                    <div class="nmap-box-label">
+                        Open Ports
+                    </div>
+
+                    <div
+                        id="openPorts"
+                        class="nmap-box-value">
+                        0
+                    </div>
+
+                </div>
+
+
+                <div class="nmap-box">
+
+                    <div class="nmap-box-label">
+                        Command
+                    </div>
+
+                    <div
+                        id="nmapCommand"
+                        class="nmap-box-value"
+                        style="font-size:12px;word-break:break-word;">
+                        -
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                PORT
+                            </th>
+
+                            <th>
+                                PROTOCOL
+                            </th>
+
+                            <th>
+                                STATE
+                            </th>
+
+                            <th>
+                                SERVICE
+                            </th>
+
+                            <th>
+                                VERSION
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="nmapTableBody">
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="empty">
+
+                                No Nmap scan performed yet.
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <details class="raw-output">
+
+                <summary>
+                    View Raw Nmap Output
+                </summary>
+
+                <pre id="rawNmapOutput">
+No Nmap output available.
+                </pre>
+
+            </details>
+
+        </section>
+
+
+        <!-- =================================================
+             FINDINGS
+        ================================================== -->
+
+        <section class="card">
+
+            <div class="card-header">
+
+                <div class="card-title">
+                    SECURITY FINDINGS
+                </div>
+
+                <div
+                    id="findingCountBadge"
+                    class="badge">
+                    0 FINDINGS
+                </div>
+
+            </div>
+
+            <div
+                id="moduleStatusContainer"
+                style="margin-bottom: 20px;">
+            </div>
+
+            <div id="findingsContainer">
+
+                <div class="empty">
+                    No security findings detected.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             HISTORY
+        ================================================== -->
+
+        <section class="card history-card">
+
+            <div class="card-header">
+
+                <div class="card-title">
+                    SCAN HISTORY
+                </div>
+
+                <div class="badge">
+                    RECENT ACTIVITY
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>#</th>
+                            <th>TARGET</th>
+                            <th>DATE</th>
+                            <th>STATUS</th>
+                            <th>FINDINGS</th>
+                            <th>HIGH</th>
+                            <th>MEDIUM</th>
+                            <th>LOW</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="historyTableBody">
+
+                        <tr>
+
+                            <td
+                                colspan="8"
+                                class="empty">
+
+                                Loading history...
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+/* ============================================================
+   CURRENT SCAN FINDINGS
+============================================================ */
+
+let currentScanFindings = [];
+
+
+/* ============================================================
+   HELPER FUNCTIONS
+============================================================ */
+
+function safe(value, fallback = "-") {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return fallback;
+    }
+
+    return value;
+}
+
+
+function escapeHtml(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/* ============================================================
+   START SCAN
+============================================================ */
+
+async function startScan() {
+
+    const input =
+        document.getElementById("targetUrl");
+
+    const button =
+        document.getElementById("scanButton");
+
+    const url =
+        input.value.trim();
+
+
+    if (!url) {
+
+        showBanner(
+            "Please enter a target URL.",
+            true
+        );
+
+        return;
+    }
+
+
+    button.disabled = true;
+
+    button.textContent =
+        "SCANNING...";
+
+
+    showBanner(
+        "Security scan is running. Nmap reconnaissance may take some time."
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/scan",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        url: url
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            showBanner(
+                data.message ||
+                "Scan failed.",
+                true
+            );
+
+            return;
+        }
+
+
+        renderScanResults(
+            data
+        );
+
+
+        await loadHistory();
+
+
+        showBanner(
+            "Security scan completed successfully."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showBanner(
+            "Unable to connect to Aegivora scanner.",
+            true
+        );
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "START SCAN";
+
+    }
+}
+
+
+/* ============================================================
+   BANNER
+============================================================ */
+
+function showBanner(
+    message,
+    error = false
+) {
+
+    const banner =
+        document.getElementById(
+            "resultBanner"
+        );
+
+
+    banner.textContent =
+        message;
+
+
+    banner.classList.add(
+        "show"
+    );
+
+
+    if (error) {
+
+        banner.style.color =
+            "#fca5a5";
+
+        banner.style.borderColor =
+            "#7f1d1d";
+
+    }
+
+    else {
+
+        banner.style.color =
+            "#4ade80";
+
+        banner.style.borderColor =
+            "#14532d";
+
+    }
+}
+
+
+/* ============================================================
+   RENDER SCAN
+============================================================ */
+
+function renderScanResults(
+    data
+) {
+
+    const validation =
+        data.validation || {};
+
+    const dns =
+        data.dns || {};
+
+    const ssl =
+        data.ssl || {};
+
+    const technology =
+        data.technology || {};
+
+    const nmap =
+        data.nmap || {};
+
+    const findings =
+        data.findings || [];
+
+
+    /* IMPORTANT:
+       Store only the CURRENT scan findings.
+    */
+
+    currentScanFindings =
+        Array.isArray(findings)
+            ? findings
+            : [];
+
+
+    document.getElementById(
+        "targetDisplay"
+    ).textContent =
+        safe(data.url);
+
+
+    document.getElementById(
+        "scopeBadge"
+    ).textContent =
+        validation.valid
+            ? "VALIDATED"
+            : "NOT VALIDATED";
+
+
+    renderDNS(
+        dns
+    );
+
+
+    renderSSL(
+        ssl
+    );
+
+
+    renderTechnology(
+        technology
+    );
+
+
+    renderNmap(
+        nmap
+    );
+
+
+    renderFindings(
+        currentScanFindings
+    );
+
+
+    renderHttpInformation(
+        data,
+        technology
+    );
+}
+
+
+/* ============================================================
+   HTTP INFORMATION
+============================================================ */
+
+function renderHttpInformation(
+    data,
+    technology
+) {
+
+    const headerResult =
+        data.headers ||
+        {};
+
+    const moduleStatusContainer =
+        document.getElementById(
+            "moduleStatusContainer"
+        );
+
+    if (
+        headerResult.status === "error" &&
+        headerResult.response_received === false
+    ) {
+
+        moduleStatusContainer.innerHTML = `
+            <div class="empty">
+                <strong>Security Headers: Unable to Test</strong>
+                <br><br>
+                ${escapeHtml(
+                    headerResult.error ||
+                    "Unable to retrieve an HTTP response."
+                )}
+            </div>
+        `;
+
+    } else {
+
+        moduleStatusContainer.innerHTML = `
+            <div class="empty">
+                <strong>Security Headers: Completed</strong>
+            </div>
+        `;
+    }
+
+    document.getElementById(
+        "httpStatus"
+    ).textContent =
+        headerResult.response_received === false
+            ? "Not Available"
+            : safe(
+                headerResult.http_status
+            );
+
+
+    const headers =
+        headerResult.headers ||
+        {};
+
+
+    document.getElementById(
+        "webServer"
+    ).textContent =
+        headerResult.response_received === false
+            ? "Not Available"
+            : safe(
+                headers["Server"]
+            );
+
+
+    document.getElementById(
+        "contentType"
+    ).textContent =
+        headerResult.response_received === false
+            ? "Not Available"
+            : safe(
+                headers["Content-Type"]
+            );
+
+
+    const technologies =
+        technology.technologies ||
+        [];
+
+
+    document.getElementById(
+        "technologiesText"
+    ).textContent =
+
+        technologies.length
+
+            ? technologies
+                .map(
+                    t => t.name
+                )
+                .join(", ")
+
+            : "None detected";
+}
+
+
+/* ============================================================
+   DNS
+============================================================ */
+
+function renderDNS(
+    dns
+) {
+
+    document.getElementById(
+        "dnsHostname"
+    ).textContent =
+        safe(
+            dns.hostname
+        );
+
+
+    document.getElementById(
+        "dnsStatus"
+    ).textContent =
+        dns.resolved
+            ? "Resolved"
+            : "Failed";
+
+
+    document.getElementById(
+        "dnsStatusBadge"
+    ).textContent =
+        safe(
+            dns.status
+        );
+
+
+    const ipv4 =
+        dns.ipv4 || [];
+
+
+    const ipv6 =
+        dns.ipv6 || [];
+
+
+    document.getElementById(
+        "ipv4Addresses"
+    ).textContent =
+        ipv4.length
+            ? ipv4.join(", ")
+            : "-";
+
+
+    document.getElementById(
+        "ipv6Addresses"
+    ).textContent =
+        ipv6.length
+            ? ipv6.join(", ")
+            : "-";
+}
+
+
+/* ============================================================
+   SSL / TLS
+============================================================ */
+
+function renderSSL(ssl) {
+
+    const certificate =
+        ssl.certificate || {};
+
+
+    document.getElementById(
+        "httpsEnabled"
+    ).textContent =
+        ssl.https
+            ? "Enabled"
+            : "Disabled";
+
+
+    document.getElementById(
+        "httpsBadge"
+    ).textContent =
+        ssl.https
+            ? "HTTPS"
+            : "HTTP";
+
+
+    /* MODULE STATUS */
+
+    const statusElement =
+        document.getElementById(
+            "sslModuleStatus"
+        );
+
+
+    if (ssl.status === "error") {
+
+        statusElement.textContent =
+            "⚠ " +
+            (
+                ssl.errors &&
+                ssl.errors.length
+                    ? ssl.errors.join(" | ")
+                    : "SSL/TLS module failed"
+            );
+
+    } else if (
+        ssl.https &&
+        ssl.certificate_retrieved === false
+    ) {
+
+        statusElement.textContent =
+            "⚠ Certificate Not Provided by Server";
+
+    } else if (
+        ssl.https &&
+        ssl.certificate_retrieved === true
+    ) {
+
+        statusElement.textContent =
+            "✓ Completed";
+
+    } else {
+
+        statusElement.textContent =
+            "✓ Completed";
+    }
+
+
+    /* TLS VERSION */
+
+    document.getElementById(
+        "tlsVersion"
+    ).textContent =
+        safe(
+            ssl.tls_version
+        );
+
+
+    /* CIPHER */
+
+    document.getElementById(
+        "tlsCipher"
+    ).textContent =
+        safe(
+            ssl.cipher,
+            "Not Retrieved"
+        );
+
+
+    /* CERTIFICATE ISSUER */
+
+    document.getElementById(
+        "certIssuer"
+    ).textContent =
+        safe(
+            certificate.issuer,
+            "Not Retrieved"
+        );
+
+
+    /* CERTIFICATE SUBJECT */
+
+    document.getElementById(
+        "certSubject"
+    ).textContent =
+        safe(
+            certificate.subject,
+            "Not Retrieved"
+        );
+
+
+    /* CERTIFICATE EXPIRY */
+
+    document.getElementById(
+        "certExpiry"
+    ).textContent =
+        safe(
+            certificate.expires,
+            "Not Retrieved"
+        );
+
+
+    /* DAYS REMAINING */
+
+    document.getElementById(
+        "daysRemaining"
+    ).textContent =
+        safe(
+            certificate.days_remaining,
+            "Not Available"
+        );
+}
+
+
+/* ============================================================
+   TECHNOLOGY
+============================================================ */
+
+function renderTechnology(
+    technology
+) {
+
+    const container =
+        document.getElementById(
+            "technologyList"
+        );
+
+
+    const technologies =
+        technology.technologies ||
+        [];
+
+
+    if (
+        technology.status === "error" &&
+        technology.response_received === false
+    ) {
+
+        container.innerHTML = `
+            <div class="empty">
+                <strong>Technology Detection Unavailable</strong>
+                <br><br>
+                ${escapeHtml(
+                    technology.error ||
+                    "Unable to retrieve an HTTP response from the target."
+                )}
+            </div>
+        `;
+
+        return;
+    }
+
+
+    if (!technologies.length) {
+
+        container.innerHTML = `
+            <div class="empty">
+                No technologies detected.
+            </div>
+        `;
+
+        return;
+    }
+
+
+    container.innerHTML =
+        technologies
+            .map(
+                technology => `
+                    <div
+                        class="technology"
+                        title="Source: ${escapeHtml(
+                            technology.source || "-"
+                        )} | Confidence: ${escapeHtml(
+                            technology.confidence || "-"
+                        )}">
+
+                        ${escapeHtml(
+                            technology.name
+                        )}
+
+                    </div>
+                `
+            )
+            .join("");
+}
+
+
+/* ============================================================
+   NMAP
+============================================================ */
+
+function renderNmap(
+    nmap
+) {
+
+    const ports =
+        nmap.ports || [];
+
+
+    const openPorts =
+        nmap.open_ports || [];
+
+
+    document.getElementById(
+        "nmapTarget"
+    ).textContent =
+        "Target: " +
+        safe(
+            nmap.host
+        );
+
+
+    document.getElementById(
+        "nmapStatus"
+    ).textContent =
+        safe(
+            nmap.status
+        );
+
+
+    document.getElementById(
+        "detectedPorts"
+    ).textContent =
+        ports.length;
+
+
+    document.getElementById(
+        "openPorts"
+    ).textContent =
+        openPorts.length;
+
+
+    document.getElementById(
+        "nmapCommand"
+    ).textContent =
+        safe(
+            nmap.command
+        );
+
+
+    document.getElementById(
+        "rawNmapOutput"
+    ).textContent =
+        safe(
+            nmap.raw_output,
+            "No Nmap output available."
+        );
+
+
+    const tableBody =
+        document.getElementById(
+            "nmapTableBody"
+        );
+
+
+    if (!ports.length) {
+
+        tableBody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="5"
+                    class="empty">
+
+                    ${
+                        nmap.status === "error"
+
+                        ? escapeHtml(
+                            (nmap.errors || [])
+                                .join(" | ")
+                            ||
+                            "Nmap scan failed."
+                          )
+
+                        : "Nmap did not return any explicit port rows."
+                    }
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+    }
+
+
+    tableBody.innerHTML =
+        ports
+            .map(
+                port => {
+
+                    let stateClass =
+                        "state-filtered";
+
+
+                    if (
+                        port.state === "open"
+                    ) {
+
+                        stateClass =
+                            "state-open";
+
+                    }
+
+                    else if (
+                        port.state === "closed"
+                    ) {
+
+                        stateClass =
+                            "state-closed";
+
+                    }
+
+
+                    return `
+
+                        <tr>
+
+                            <td
+                                class="port-number">
+
+                                ${escapeHtml(
+                                    port.port
+                                )}/
+                                ${escapeHtml(
+                                    port.protocol
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    port.protocol
+                                )}
+
+                            </td>
+
+
+                            <td
+                                class="${stateClass}">
+
+                                ${escapeHtml(
+                                    port.state
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    port.service
+                                )}
+
+                            </td>
+
+
+                            <td>
+
+                                ${escapeHtml(
+                                    port.version ||
+                                    "-"
+                                )}
+
+                            </td>
+
+                        </tr>
+
+                    `;
+                }
+            )
+            .join("");
+}
+
+
+/* ============================================================
+   FINDINGS
+============================================================ */
+
+function renderFindings(
+    findings
+) {
+
+    const container =
+        document.getElementById(
+            "findingsContainer"
+        );
+
+
+    currentScanFindings =
+        Array.isArray(findings)
+            ? findings
+            : [];
+
+
+    document.getElementById(
+        "findingCountBadge"
+    ).textContent =
+        currentScanFindings.length +
+        (
+            currentScanFindings.length === 1
+                ? " FINDING"
+                : " FINDINGS"
+        );
+
+
+    if (!currentScanFindings.length) {
+
+        container.innerHTML = `
+            <div class="empty">
+                No security findings detected.
+            </div>
+        `;
+
+        updateFindingStats(
+            currentScanFindings
+        );
+
+        return;
+    }
+
+
+    container.innerHTML =
+        currentScanFindings
+            .map(
+                finding => {
+
+                    const severity =
+                        finding.severity ||
+                        "Informational";
+
+
+                    const severityClass =
+                        severity
+                            .toLowerCase()
+                            .replace(
+                                "informational",
+                                "info"
+                            );
+
+
+                    const title =
+                        finding.title ||
+                        finding.name ||
+                        "Security Finding";
+
+
+                    const description =
+                        finding.description ||
+                        "No description available.";
+
+
+                    const evidence =
+                        finding.evidence ||
+                        "No evidence available.";
+
+
+                    const recommendation =
+                        finding.recommendation ||
+                        finding.remediation ||
+                        "Review the finding and apply appropriate security controls.";
+
+
+                    const score =
+                        finding.score !== undefined &&
+                        finding.score !== null
+                            ? finding.score
+                            : "N/A";
+
+
+                    const riskLevel =
+                        finding.risk_level ||
+                        severity;
+
+
+                    const impact =
+                        finding.impact ||
+                        "Not specified";
+
+
+                    const owasp =
+                        finding.owasp ||
+                        "Not Mapped";
+
+
+                    const cwe =
+                        finding.cwe ||
+                        "Not Mapped";
+
+
+                    const module =
+                        finding.module ||
+                        finding.source ||
+                        "Security Scanner";
+
+
+                    return `
+
+                        <div class="finding">
+
+                            <div class="finding-top">
+
+                                <div class="finding-name">
+
+                                    ${escapeHtml(
+                                        title
+                                    )}
+
+                                </div>
+
+                                <div
+                                    class="severity ${severityClass}">
+
+                                    ${escapeHtml(
+                                        severity
+                                    )}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DESCRIPTION -->
+
+                            <div class="finding-description">
+
+                                <strong>
+                                    Description:
+                                </strong>
+
+                                <br>
+
+                                ${escapeHtml(
+                                    description
+                                )}
+
+                            </div>
+
+
+                            <!-- RISK INFORMATION -->
+
+                            <div class="finding-meta">
+
+                                <div>
+
+                                    <strong>
+                                        Risk Score:
+                                    </strong>
+
+                                    ${safe(
+                                        score
+                                    )}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+                                        Risk Level:
+                                    </strong>
+
+                                    ${safe(
+                                        riskLevel
+                                    )}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+                                        Impact:
+                                    </strong>
+
+                                    ${safe(
+                                        impact
+                                    )}
+
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+                                        Module:
+                                    </strong>
+
+                                    ${escapeHtml(
+                                        module
+                                    )}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- EVIDENCE -->
+
+                            <div class="evidence-box">
+
+                                <div class="mapping-label">
+                                    Evidence
+                                </div>
+
+                                <div class="evidence-value">
+
+                                    ${escapeHtml(
+                                        evidence
+                                    )}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- OWASP / CWE -->
+
+                            <div class="mapping-box">
+
+                                <div class="mapping-item">
+
+                                    <div class="mapping-label">
+
+                                        OWASP
+
+                                    </div>
+
+                                    <div class="mapping-value">
+
+                                        ${escapeHtml(
+                                            owasp
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="mapping-item">
+
+                                    <div class="mapping-label">
+
+                                        CWE
+
+                                    </div>
+
+                                    <div class="mapping-value">
+
+                                        ${escapeHtml(
+                                            cwe
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- REMEDIATION -->
+
+                            <div class="remediation">
+
+                                <strong>
+                                    Remediation:
+                                </strong>
+
+                                <br>
+
+                                ${escapeHtml(
+                                    recommendation
+                                )}
+
+                            </div>
+
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+
+    updateFindingStats(
+        currentScanFindings
+    );
+}
+
+
+/* ============================================================
+   FINDING STATISTICS
+============================================================ */
+
+function updateFindingStats(
+    findings
+) {
+
+    /* IMPORTANT:
+       Statistics are calculated ONLY from
+       the current scan findings.
+    */
+
+    const currentFindings =
+        Array.isArray(findings)
+            ? findings
+            : [];
+
+
+    let critical = 0;
+    let high = 0;
+    let medium = 0;
+    let low = 0;
+
+
+    currentFindings.forEach(
+        finding => {
+
+            switch (
+                finding.severity
+            ) {
+
+                case "Critical":
+
+                    critical++;
+
+                    break;
+
+
+                case "High":
+
+                    high++;
+
+                    break;
+
+
+                case "Medium":
+
+                    medium++;
+
+                    break;
+
+
+                case "Low":
+
+                    low++;
+
+                    break;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById(
+        "totalFindings"
+    ).textContent =
+        currentFindings.length;
+
+
+    document.getElementById(
+        "criticalCount"
+    ).textContent =
+        critical;
+
+
+    document.getElementById(
+        "highCount"
+    ).textContent =
+        high;
+
+
+    document.getElementById(
+        "mediumLowCount"
+    ).textContent =
+        medium + low;
+}
+
+
+/* ============================================================
+   HISTORY
+============================================================ */
+
+async function loadHistory() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/history"
+            );
+
+
+        const history =
+            await response.json();
+
+
+        const tableBody =
+            document.getElementById(
+                "historyTableBody"
+            );
+
+
+        document.getElementById(
+            "totalScans"
+        ).textContent =
+            history.length;
+
+
+        /*
+         * IMPORTANT:
+         *
+         * Do NOT calculate VULNERABILITIES from history.
+         *
+         * History contains findings from previous scans.
+         * The overview cards must represent the CURRENT scan.
+         */
+
+        updateFindingStats(
+            currentScanFindings
+        );
+
+
+        if (!history.length) {
+
+            tableBody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="8"
+                        class="empty">
+
+                        No scan history available.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+        }
+
+
+        tableBody.innerHTML =
+            history
+                .map(
+                    scan => `
+
+                        <tr>
+
+                            <td>
+                                #${escapeHtml(
+                                    scan.id
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.target_url
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.scan_date
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.status
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.total_findings
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.high_count
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.medium_count
+                                )}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(
+                                    scan.low_count
+                                )}
+                            </td>
+
+                        </tr>
+
+                    `
+                )
+                .join("");
+
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "History error:",
+            error
+        );
+
+    }
+}
+
+
+/* ============================================================
+   ENTER KEY
+============================================================ */
+
+document
+    .getElementById(
+        "targetUrl"
+    )
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (
+                event.key === "Enter"
+            ) {
+
+                startScan();
+
+            }
+
+        }
+    );
+
+
+/* ============================================================
+   INITIAL LOAD
+============================================================ */
+
+loadHistory();
+
+</script>
+
+</body>
+</html>

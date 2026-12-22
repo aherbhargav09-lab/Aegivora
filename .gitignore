@@ -1,0 +1,33 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.bak
+*backup*
+reports/*
+results/*
+.DS_Store
+*.bak*
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# SSL private keys and certificates
+*.key
+*.crt
+
+# Environment
+.env
+.env.*
+
+# Backups
+*.bak*
+*backup*
